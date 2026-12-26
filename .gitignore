@@ -1,0 +1,11 @@
+# Live Oracle database files
+oracle-db/oradata/
+
+# Local passwords (copy the matching .example file)
+.env
+oracle-db/scripts/setup/passwords.sql
+
+# IDE and build output
+.idea/
+*.iml
+target/
