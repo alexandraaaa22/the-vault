@@ -23,7 +23,7 @@
     <tbody>
     <tr th:each="b : ${recentBids}">
       <th scope="row" th:text="${b.title}"></th>
-      <td data-label="Bidder" th:text="${b.bidder}"></td>
+      <td data-label="Bidder"><span th:text="${b.bidder}"></span> <span class="note" th:text="|Bidder ${b.bidderId}|"></span></td>
       <td class="num" data-label="Amount" th:text="${#numbers.formatDecimal(b.amount, 1, 'COMMA', 0, 'POINT')}"></td>
       <td data-label="Time (UTC)"><time th:text="${#temporals.format(b.bidTime, 'd MMM yyyy, HH:mm')}"></time></td>
     </tr>
@@ -33,13 +33,14 @@
   <h2>Users</h2>
   <table>
     <thead>
-    <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Status</th><th scope="col">Created</th></tr>
+    <tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Role</th><th scope="col">Number</th><th scope="col">Status</th><th scope="col">Created</th></tr>
     </thead>
     <tbody>
     <tr th:each="u : ${users}">
       <th scope="row"><span class="title" th:text="${u.fullName}"></span><span class="note" th:text="${u.username}"></span></th>
       <td data-label="Email" th:text="${u.email}"></td>
       <td data-label="Role" th:text="${#strings.capitalize(#strings.toLowerCase(u.roleName))}"></td>
+      <td data-label="Number" th:text="${u.roleName == 'BIDDER' ? 'Bidder ' + u.userId : '-'}"></td>
       <td data-label="Status" th:text="${#strings.capitalize(#strings.toLowerCase(u.status))}"></td>
       <td data-label="Created"><time th:text="${#temporals.format(u.createdAt, 'd MMM yyyy')}"></time></td>
     </tr>

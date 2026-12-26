@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${auction.title})}"></head>
+<body>
+<header th:replace="~{fragments :: header('auctions')}"></header>
+<main>
+  <h1 th:text="${auction.title}"></h1>
+  <p class="summary" th:text="${auction.creationYear == null ? auction.artist : auction.artist + ', ' + auction.creationYear}"></p>
+
+  <dl class="totals">
+    <div><dt th:text="${auction.highestBid == null ? 'Starting price' : 'Highest bid'}"></dt>
+      <dd th:text="${#numbers.formatDecimal(auction.highestBid ?: auction.startPrice, 1, 'COMMA', 2, 'POINT')}"></dd></div>
+    <div><dt>Estimate</dt><dd th:text="${#numbers.formatDecimal(auction.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></dd></div>
+    <div><dt th:text="${auction.state == 'Closed' ? 'Closed (UTC)' : 'Closes (UTC)'}"></dt>
+      <dd th:text="${#temporals.format(auction.endTime, 'd MMM yyyy, HH:mm')}"></dd></div>
+  </dl>
+
+  <th:block th:if="${me.bidder}">
+  <h2>Place a bid</h2>
+  <p class="message ok" role="status" th:if="${placed}">Your bid was placed.</p>
+  <p class="message bad" role="alert" th:if="${error}" th:text="${error}"></p>
+  <p class="empty" th:unless="${auction.state == 'Open'}">This auction is not open for bidding.</p>
+  <form class="bid" method="post" th:if="${auction.state == 'Open'}" th:action="@{/auctions/{id}/bids(id=${auction.auctionId})}">
+    <div>
+      <label for="amount">Your bid</label>
+      <input id="amount" name="amount" type="text" inputmode="decimal" autocomplete="off" required aria-describedby="amount-hint" th:value="${amount}">
+    </div>
+    <button type="submit">Place bid</button>
+    <p id="amount-hint" class="note"
+       th:text="${auction.highestBid == null ? 'At least ' : 'More than '} + ${#numbers.formatDecimal(auction.highestBid ?: auction.startPrice, 1, 'COMMA', 2, 'POINT')}"></p>
+  </form>
+  </th:block>
+
+  <h2 th:text="${#lists.isEmpty(bids) ? 'Bids' : 'Bids (' + #lists.size(bids) + ')'}"></h2>
+  <p class="empty" th:if="${#lists.isEmpty(bids)}">No bids yet.</p>
+  <table th:unless="${#lists.isEmpty(bids)}">
+    <thead>
+    <tr><th scope="col">Bidder</th><th scope="col" class="num">Amount</th><th scope="col">Time (UTC)</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="b : ${bids}">
+      <th scope="row"><span th:text="|Bidder ${b.number}|"></span> <span class="ahead" th:if="${b.mine}">(you)</span>
+        <span class="note" th:if="${b.name != null}" th:text="${b.name}"></span></th>
+      <td class="num" data-label="Amount" th:text="${#numbers.formatDecimal(b.amount, 1, 'COMMA', 2, 'POINT')}"></td>
+      <td data-label="Time (UTC)"><time th:text="${#temporals.format(b.bidTime, 'd MMM yyyy, HH:mm')}"></time></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

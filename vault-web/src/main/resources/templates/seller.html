@@ -5,8 +5,7 @@
 <header th:replace="~{fragments :: header('seller')}"></header>
 <main>
   <h1>My artworks</h1>
-  <p class="summary" th:text="|${person.fullName}, here is how your auctions are going|"></p>
-  <form th:replace="~{fragments :: preview('Preview as seller')}"></form>
+  <p class="summary" th:text="|${me.fullName}, here is how your auctions are going|"></p>
 
   <p class="empty" th:if="${#lists.isEmpty(works)}">You have no artworks yet.</p>
   <table th:unless="${#lists.isEmpty(works)}">

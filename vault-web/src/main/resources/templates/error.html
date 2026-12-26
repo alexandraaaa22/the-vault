@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Error')}"></head>
+<body>
+<header th:replace="~{fragments :: header('error')}"></header>
+<main>
+  <h1 th:text="${status == 403 ? 'You cannot open this page' : status == 404 ? 'Page not found' : 'Something went wrong'}"></h1>
+  <p class="summary" th:text="${status == 403 ? 'It belongs to another role, or your session has expired.' : 'Go back to the auctions and try again.'}"></p>
+</main>
+</body>
+</html>

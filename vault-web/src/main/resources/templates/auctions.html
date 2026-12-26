@@ -21,6 +21,7 @@
       <th scope="col" class="num">Estimate</th>
       <th scope="col" class="num">Current price</th>
       <th scope="col">Closes (UTC)</th>
+      <th scope="col" th:if="${me != null}">Bids</th>
     </tr>
     </thead>
     <tbody>
@@ -42,6 +43,9 @@
         <time th:datetime="${#temporals.format(a.endTime, 'yyyy-MM-dd''T''HH:mm')} + 'Z'"
               th:text="${#temporals.format(a.endTime, 'd MMM yyyy, HH:mm')}"></time>
       </td>
+      <td class="action" th:if="${me != null}"><a class="button" th:href="@{/auctions/{id}(id=${a.auctionId})}"
+          th:with="label=${me.bidder ? 'Place a bid' : 'View bids'}"
+          th:attr="aria-label=|${label}: ${a.title}|" th:text="${label}"></a></td>
     </tr>
     </tbody>
   </table>

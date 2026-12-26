@@ -5,13 +5,12 @@
 <header th:replace="~{fragments :: header('bidder')}"></header>
 <main>
   <h1>My bids</h1>
-  <p class="summary" th:text="|${person.fullName}, here is where you stand in each auction|"></p>
-  <form th:replace="~{fragments :: preview('Preview as bidder')}"></form>
+  <p class="summary" th:text="|${me.fullName}, you are Bidder ${me.id}|"></p>
 
   <p class="empty" th:if="${#lists.isEmpty(mine)}">You have not placed any bids yet.</p>
   <table th:unless="${#lists.isEmpty(mine)}">
     <thead>
-    <tr><th scope="col">Artwork</th><th scope="col">Standing</th><th scope="col" class="num">Your bid</th><th scope="col" class="num">Highest bid</th><th scope="col">Closes (UTC)</th></tr>
+    <tr><th scope="col">Artwork</th><th scope="col">Standing</th><th scope="col" class="num">Your bid</th><th scope="col" class="num">Highest bid</th><th scope="col">Closes (UTC)</th><th scope="col">Bids</th></tr>
     </thead>
     <tbody>
     <tr th:each="b : ${mine}">
@@ -20,6 +19,9 @@
       <td class="num" data-label="Your bid" th:text="${#numbers.formatDecimal(b.myBid, 1, 'COMMA', 0, 'POINT')}"></td>
       <td class="num" data-label="Highest bid" th:text="${#numbers.formatDecimal(b.highestBid, 1, 'COMMA', 0, 'POINT')}"></td>
       <td data-label="Closes (UTC)"><time th:text="${#temporals.format(b.endTime, 'd MMM yyyy, HH:mm')}"></time></td>
+      <td class="action"><a class="button" th:href="@{/auctions/{id}(id=${b.auctionId})}"
+          th:with="label=${b.standing == 'Leading' or b.standing == 'Outbid' ? 'Bid again' : 'View bids'}"
+          th:attr="aria-label=|${label}: ${b.title}|" th:text="${label}"></a></td>
     </tr>
     </tbody>
   </table>
@@ -28,7 +30,7 @@
   <p class="empty" th:if="${#lists.isEmpty(others)}">There are no other open auctions right now.</p>
   <table th:unless="${#lists.isEmpty(others)}">
     <thead>
-    <tr><th scope="col">Artwork</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Current price</th><th scope="col">Closes (UTC)</th></tr>
+    <tr><th scope="col">Artwork</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Current price</th><th scope="col">Closes (UTC)</th><th scope="col">Bids</th></tr>
     </thead>
     <tbody>
     <tr th:each="a : ${others}">
@@ -36,6 +38,8 @@
       <td class="num" data-label="Estimate" th:text="${#numbers.formatDecimal(a.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></td>
       <td class="num" data-label="Current price" th:text="${#numbers.formatDecimal(a.highestBid ?: a.startPrice, 1, 'COMMA', 0, 'POINT')}"></td>
       <td data-label="Closes (UTC)"><time th:text="${#temporals.format(a.endTime, 'd MMM yyyy, HH:mm')}"></time></td>
+      <td class="action"><a class="button" th:href="@{/auctions/{id}(id=${a.auctionId})}"
+          th:attr="aria-label=|Place a bid on ${a.title}|">Place a bid</a></td>
     </tr>
     </tbody>
   </table>

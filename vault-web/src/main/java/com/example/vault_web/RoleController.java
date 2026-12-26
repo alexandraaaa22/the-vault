@@ -4,18 +4,12 @@ import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.server.ResponseStatusException;
 
-/**
- * DRAFT: one page per role. There is no login yet, so anyone can open every page, and the
- * seller and bidder are chosen with {@code ?user=}. Once login exists, the user must come
- * from the session and each page must be restricted to its role.
- */
+/** One page per role. {@link SecurityConfig} lets each role open only its own. */
 @Controller
 public class RoleController {
 
@@ -43,31 +37,18 @@ public class RoleController {
 	}
 
 	@GetMapping("/seller")
-	public String seller(@RequestParam(required = false) String user, Model model) {
-		String username = previewUser("SELLER", user, model);
-		model.addAttribute("works", roles.sellerWorks(username));
+	public String seller(@AuthenticationPrincipal VaultUser user, Model model) {
+		model.addAttribute("works", roles.sellerWorks(user.getUsername()));
 		return "seller";
 	}
 
 	@GetMapping("/bidder")
-	public String bidder(@RequestParam(required = false) String user, Model model) {
-		String username = previewUser("BIDDER", user, model);
-		List<RoleRepository.BidderRow> mine = roles.bidderAuctions(username);
+	public String bidder(@AuthenticationPrincipal VaultUser user, Model model) {
+		List<RoleRepository.BidderRow> mine = roles.bidderAuctions(user.getUsername());
 		Set<Long> bidOn = mine.stream().map(RoleRepository.BidderRow::auctionId).collect(Collectors.toSet());
 		model.addAttribute("mine", mine);
 		model.addAttribute("others", auctions.findOpen().stream().filter(a -> !bidOn.contains(a.auctionId())).toList());
 		return "bidder";
-	}
-
-	private String previewUser(String role, String requested, Model model) {
-		List<RoleRepository.Person> people = roles.people(role);
-		RoleRepository.Person person = people.stream()
-			.filter(p -> requested == null || p.username().equals(requested))
-			.findFirst()
-			.orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
-		model.addAttribute("people", people);
-		model.addAttribute("person", person);
-		return person.username();
 	}
 
 }

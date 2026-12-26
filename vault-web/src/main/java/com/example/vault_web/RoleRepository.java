@@ -15,14 +15,11 @@ public class RoleRepository {
 	}
 
 	/** Never includes the password hash. */
-	public record UserRow(String username, String fullName, String email, String roleName, String status,
+	public record UserRow(long userId, String username, String fullName, String email, String roleName, String status,
 			LocalDateTime createdAt) {
 	}
 
-	public record Person(String username, String fullName) {
-	}
-
-	public record RecentBid(String title, String bidder, BigDecimal amount, LocalDateTime bidTime) {
+	public record RecentBid(String title, long bidderId, String bidder, BigDecimal amount, LocalDateTime bidTime) {
 	}
 
 	/** {@code openUntil} is null when the work has no open auction. */
@@ -59,7 +56,7 @@ public class RoleRepository {
 
 	public List<UserRow> users() {
 		return jdbc.sql("""
-				SELECT u.username, u.full_name, u.email, r.role_name, u.status, u.created_at
+				SELECT u.user_id, u.username, u.full_name, u.email, r.role_name, u.status, u.created_at
 				  FROM users u
 				  JOIN roles r ON r.role_id = u.role_id
 				 ORDER BY u.user_id
@@ -68,7 +65,7 @@ public class RoleRepository {
 
 	public List<RecentBid> recentBids() {
 		return jdbc.sql("""
-				SELECT w.title, u.full_name AS bidder, b.amount, b.bid_time
+				SELECT w.title, b.bidder_id, u.full_name AS bidder, b.amount, b.bid_time
 				  FROM bids b
 				  JOIN auctions a ON a.auction_id = b.auction_id
 				  JOIN artworks w ON w.artwork_id = a.artwork_id
@@ -92,16 +89,6 @@ public class RoleRepository {
 				  JOIN users u ON u.user_id = w.owner_id
 				 ORDER BY w.title, w.artwork_id
 				""").query(CatalogueRow.class).list();
-	}
-
-	public List<Person> people(String roleName) {
-		return jdbc.sql("""
-				SELECT u.username, u.full_name
-				  FROM users u
-				  JOIN roles r ON r.role_id = u.role_id
-				 WHERE r.role_name = :role
-				 ORDER BY u.username
-				""").param("role", roleName).query(Person.class).list();
 	}
 
 	public List<SellerRow> sellerWorks(String username) {

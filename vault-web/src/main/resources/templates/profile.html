@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Profile')}"></head>
+<body>
+<header th:replace="~{fragments :: header('profile')}"></header>
+<main>
+  <h1 th:text="${me.fullName}"></h1>
+  <p class="summary">Your profile</p>
+  <dl class="totals" th:if="${me.bidder}">
+    <div><dt>Your number</dt><dd th:text="|Bidder ${me.id}|"></dd></div>
+  </dl>
+  <p class="summary" th:if="${me.bidder}">Other bidders see this number instead of your name.</p>
+  <dl class="details">
+    <dt>Username</dt><dd th:text="${me.username}"></dd>
+    <dt>Email</dt><dd th:text="${me.email}"></dd>
+    <dt>Role</dt><dd th:text="${#strings.capitalize(#strings.toLowerCase(me.role))}"></dd>
+  </dl>
+</main>
+</body>
+</html>

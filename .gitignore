@@ -1,7 +1,7 @@
 # Live Oracle database files
 oracle-db/oradata/
 
-# Local passwords (copy the matching .example file)
+# Local passwords 
 .env
 oracle-db/scripts/setup/passwords.sql
 
@@ -10,5 +10,4 @@ oracle-db/scripts/setup/passwords.sql
 *.iml
 target/
 
-# SSH key files saved here by accident
-/eval *
+

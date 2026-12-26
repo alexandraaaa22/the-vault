@@ -26,7 +26,7 @@ INSERT INTO roles (role_name) VALUES ('BIDDER');
 INSERT INTO users (username, full_name, email, password_hash, role_id)
 SELECT 'user' || LPAD(n, 3, '0'),
        full_name,
-       'user' || LPAD(n, 3, '0') || '@thevault.example',
+       LOWER(REPLACE(full_name, ' ', '.')) || '@thevault.example',
        RAWTOHEX(STANDARD_HASH('Pw' || n, 'SHA256')),
        (SELECT role_id FROM roles
          WHERE role_name = CASE WHEN n = 1  THEN 'ADMIN'

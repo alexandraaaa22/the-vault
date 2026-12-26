@@ -11,21 +11,16 @@
   <a class="brand" th:href="@{/}">The Vault</a>
   <nav aria-label="Pages">
     <a th:href="@{/}" th:attr="aria-current=${page == 'auctions' ? 'page' : null}">Auctions</a>
-    <a th:href="@{/admin}" th:attr="aria-current=${page == 'admin' ? 'page' : null}">Admin</a>
-    <a th:href="@{/curator}" th:attr="aria-current=${page == 'curator' ? 'page' : null}">Curator</a>
-    <a th:href="@{/seller}" th:attr="aria-current=${page == 'seller' ? 'page' : null}">Seller</a>
-    <a th:href="@{/bidder}" th:attr="aria-current=${page == 'bidder' ? 'page' : null}">Bidder</a>
+    <a th:if="${me != null}" th:href="@{${me.homePath}}" th:text="${me.bidder ? 'My bids' : me.role == 'SELLER' ? 'My artworks' : #strings.capitalize(#strings.toLowerCase(me.role))}"
+       th:attr="aria-current=${me != null and me.homePath == '/' + page ? 'page' : null}"></a>
+    <a th:if="${me != null}" th:href="@{/profile}" th:attr="aria-current=${page == 'profile' ? 'page' : null}">Profile</a>
   </nav>
+  <a class="account" th:if="${me == null}" th:href="@{/login}">Log in</a>
+  <form class="account" th:if="${me != null}" method="post" th:action="@{/logout}">
+    <span th:text="${me.fullName}"></span>
+    <button type="submit">Log out</button>
+  </form>
 </header>
-
-<!-- Draft only: stands in for the logged-in user -->
-<form class="preview" method="get" th:fragment="preview(label)">
-  <label for="user" th:text="${label}"></label>
-  <select id="user" name="user">
-    <option th:each="p : ${people}" th:value="${p.username}" th:text="|${p.fullName} (${p.username})|" th:selected="${p.username == person.username}"></option>
-  </select>
-  <button type="submit">Show</button>
-</form>
 
 <th scope="row" th:fragment="work(w)">
   <span class="title" th:text="${w.title}"></span>
