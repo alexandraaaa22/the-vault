@@ -22,6 +22,7 @@ CREATE TABLE roles (
 CREATE TABLE users (
   user_id        NUMBER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
   username       VARCHAR2(50)  NOT NULL UNIQUE,
+  full_name      VARCHAR2(100) NOT NULL,
   email          VARCHAR2(120) NOT NULL UNIQUE,
   password_hash  VARCHAR2(100) NOT NULL,
   role_id        NUMBER NOT NULL REFERENCES roles (role_id),

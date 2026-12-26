@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Curator')}"></head>
+<body>
+<header th:replace="~{fragments :: header('curator')}"></header>
+<main>
+  <h1>Curator</h1>
+  <p class="summary" th:text="|The full catalogue, ${#lists.size(works)} works|"></p>
+
+  <p class="empty" th:if="${#lists.isEmpty(works)}">There are no artworks yet.</p>
+  <table th:unless="${#lists.isEmpty(works)}">
+    <thead>
+    <tr><th scope="col">Artwork</th><th scope="col">Owner</th><th scope="col" class="num">Estimate</th><th scope="col">On auction until (UTC)</th><th scope="col" class="num">Past auctions</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="w : ${works}">
+      <th th:replace="~{fragments :: work(${w})}"></th>
+      <td data-label="Owner" th:text="${w.owner}"></td>
+      <td class="num" data-label="Estimate" th:text="${#numbers.formatDecimal(w.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td data-label="On auction until">
+        <time th:if="${w.openUntil != null}" th:text="${#temporals.format(w.openUntil, 'd MMM yyyy, HH:mm')}"></time>
+        <span class="note" th:if="${w.openUntil == null}">Not on auction</span>
+      </td>
+      <td class="num" data-label="Past auctions" th:text="${w.pastAuctions}"></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

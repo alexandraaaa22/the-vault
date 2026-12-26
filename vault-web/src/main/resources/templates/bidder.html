@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Bidder')}"></head>
+<body>
+<header th:replace="~{fragments :: header('bidder')}"></header>
+<main>
+  <h1>My bids</h1>
+  <p class="summary" th:text="|${person.fullName}, here is where you stand in each auction|"></p>
+  <form th:replace="~{fragments :: preview('Preview as bidder')}"></form>
+
+  <p class="empty" th:if="${#lists.isEmpty(mine)}">You have not placed any bids yet.</p>
+  <table th:unless="${#lists.isEmpty(mine)}">
+    <thead>
+    <tr><th scope="col">Artwork</th><th scope="col">Standing</th><th scope="col" class="num">Your bid</th><th scope="col" class="num">Highest bid</th><th scope="col">Closes (UTC)</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="b : ${mine}">
+      <th th:replace="~{fragments :: work(${b})}"></th>
+      <td data-label="Standing"><span th:class="${b.standing == 'Leading' or b.standing == 'Won'} ? 'ahead'" th:text="${b.standing}"></span></td>
+      <td class="num" data-label="Your bid" th:text="${#numbers.formatDecimal(b.myBid, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td class="num" data-label="Highest bid" th:text="${#numbers.formatDecimal(b.highestBid, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td data-label="Closes (UTC)"><time th:text="${#temporals.format(b.endTime, 'd MMM yyyy, HH:mm')}"></time></td>
+    </tr>
+    </tbody>
+  </table>
+
+  <h2>Other open auctions</h2>
+  <p class="empty" th:if="${#lists.isEmpty(others)}">There are no other open auctions right now.</p>
+  <table th:unless="${#lists.isEmpty(others)}">
+    <thead>
+    <tr><th scope="col">Artwork</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Current price</th><th scope="col">Closes (UTC)</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="a : ${others}">
+      <th th:replace="~{fragments :: work(${a})}"></th>
+      <td class="num" data-label="Estimate" th:text="${#numbers.formatDecimal(a.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td class="num" data-label="Current price" th:text="${#numbers.formatDecimal(a.highestBid ?: a.startPrice, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td data-label="Closes (UTC)"><time th:text="${#temporals.format(a.endTime, 'd MMM yyyy, HH:mm')}"></time></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

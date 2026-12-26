@@ -207,7 +207,7 @@ SELECT grantee, owner, table_name, privilege
 
 PROMPT
 PROMPT OK. Urmeaza 02_schema.sql (ruleaza-l ca VAULT_OWNER).
-PROMPT Dupa 03_seed_data.sql, blocheaza contul owner:
+PROMPT Dupa 06_artworks_activity.sql si 04b_fga.sql, blocheaza contul owner:
 PROMPT   ALTER USER vault_owner ACCOUNT LOCK;
 PROMPT
 

@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Seller')}"></head>
+<body>
+<header th:replace="~{fragments :: header('seller')}"></header>
+<main>
+  <h1>My artworks</h1>
+  <p class="summary" th:text="|${person.fullName}, here is how your auctions are going|"></p>
+  <form th:replace="~{fragments :: preview('Preview as seller')}"></form>
+
+  <p class="empty" th:if="${#lists.isEmpty(works)}">You have no artworks yet.</p>
+  <table th:unless="${#lists.isEmpty(works)}">
+    <thead>
+    <tr><th scope="col">Artwork</th><th scope="col">Auction</th><th scope="col" class="num">Estimate</th><th scope="col" class="num">Starting price</th><th scope="col" class="num">Highest bid</th><th scope="col">Closes (UTC)</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="w : ${works}">
+      <th th:replace="~{fragments :: work(${w})}"></th>
+      <td data-label="Auction" th:text="${w.state}"></td>
+      <td class="num" data-label="Estimate" th:text="${#numbers.formatDecimal(w.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td class="num" data-label="Starting price" th:text="${w.startPrice == null ? '-' : #numbers.formatDecimal(w.startPrice, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td class="num" data-label="Highest bid">
+        <span class="price" th:if="${w.highestBid != null}" th:text="${#numbers.formatDecimal(w.highestBid, 1, 'COMMA', 0, 'POINT')}"></span>
+        <span class="note" th:text="${w.bidCount == 0 ? 'No bids' : w.bidCount == 1 ? '1 bid' : w.bidCount + ' bids'}"></span>
+      </td>
+      <td data-label="Closes (UTC)"><time th:text="${w.endTime == null ? '-' : #temporals.format(w.endTime, 'd MMM yyyy, HH:mm')}"></time></td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

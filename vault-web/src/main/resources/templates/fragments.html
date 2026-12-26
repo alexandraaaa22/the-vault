@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="|${title} - The Vault|"></title>
+  <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<header class="site" th:fragment="header(page)">
+  <a class="brand" th:href="@{/}">The Vault</a>
+  <nav aria-label="Pages">
+    <a th:href="@{/}" th:attr="aria-current=${page == 'auctions' ? 'page' : null}">Auctions</a>
+    <a th:href="@{/admin}" th:attr="aria-current=${page == 'admin' ? 'page' : null}">Admin</a>
+    <a th:href="@{/curator}" th:attr="aria-current=${page == 'curator' ? 'page' : null}">Curator</a>
+    <a th:href="@{/seller}" th:attr="aria-current=${page == 'seller' ? 'page' : null}">Seller</a>
+    <a th:href="@{/bidder}" th:attr="aria-current=${page == 'bidder' ? 'page' : null}">Bidder</a>
+  </nav>
+</header>
+
+<!-- Draft only: stands in for the logged-in user -->
+<form class="preview" method="get" th:fragment="preview(label)">
+  <label for="user" th:text="${label}"></label>
+  <select id="user" name="user">
+    <option th:each="p : ${people}" th:value="${p.username}" th:text="|${p.fullName} (${p.username})|" th:selected="${p.username == person.username}"></option>
+  </select>
+  <button type="submit">Show</button>
+</form>
+
+<th scope="row" th:fragment="work(w)">
+  <span class="title" th:text="${w.title}"></span>
+  <span class="artist" th:text="${w.creationYear == null ? w.artist : w.artist + ', ' + w.creationYear}"></span>
+</th>
+</body>
+</html>

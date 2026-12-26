@@ -9,3 +9,6 @@ oracle-db/scripts/setup/passwords.sql
 .idea/
 *.iml
 target/
+
+# SSH key files saved here by accident
+/eval *

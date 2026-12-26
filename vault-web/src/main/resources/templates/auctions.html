@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Open auctions | The Vault</title>
+  <link rel="stylesheet" th:href="@{/css/vault.css}">
+</head>
+<body>
+<header th:replace="~{fragments :: header('auctions')}"></header>
+<main>
+  <h1>Open auctions</h1>
+  <p class="summary" th:unless="${#lists.isEmpty(auctions)}"
+     th:text="|${#lists.size(auctions)} works, highest estimate first|"></p>
+  <p class="empty" th:if="${#lists.isEmpty(auctions)}">There are no open auctions right now.</p>
+
+  <table th:unless="${#lists.isEmpty(auctions)}">
+    <thead>
+    <tr>
+      <th scope="col">Artwork</th>
+      <th scope="col" class="num">Estimate</th>
+      <th scope="col" class="num">Current price</th>
+      <th scope="col">Closes (UTC)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="a : ${auctions}">
+      <th scope="row">
+        <span class="title" th:text="${a.title}"></span>
+        <span class="artist"
+              th:text="${a.creationYear == null ? a.artist : a.artist + ', ' + a.creationYear}"></span>
+      </th>
+      <td class="num" data-label="Estimate"
+          th:text="${#numbers.formatDecimal(a.estimatedValue, 1, 'COMMA', 0, 'POINT')}"></td>
+      <td class="num" data-label="Current price">
+        <span class="price"
+              th:text="${#numbers.formatDecimal(a.highestBid ?: a.startPrice, 1, 'COMMA', 0, 'POINT')}"></span>
+        <span class="note"
+              th:text="${a.bidCount == 0 ? 'Starting price' : a.bidCount == 1 ? '1 bid' : a.bidCount + ' bids'}"></span>
+      </td>
+      <td data-label="Closes (UTC)">
+        <time th:datetime="${#temporals.format(a.endTime, 'yyyy-MM-dd''T''HH:mm')} + 'Z'"
+              th:text="${#temporals.format(a.endTime, 'd MMM yyyy, HH:mm')}"></time>
+      </td>
+    </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>
